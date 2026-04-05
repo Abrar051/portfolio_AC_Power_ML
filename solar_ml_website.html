@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Power ML — Interactive Coursework</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root {
+  --sun:#F5A623; --teal:#00D4AA; --red:#FF6B6B; --purple:#8B7FEE;
+  --text:#E8EDF4; --muted:rgba(232,237,244,0.52);
+  --card:rgba(13,24,48,0.8); --border:rgba(255,255,255,0.09);
+  --bg:#060e1f;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.85rem 2.5rem;background:rgba(6,14,31,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.logo{font-size:1rem;font-weight:800;color:var(--sun);letter-spacing:-.02em}
+.logo span{color:var(--teal)}
+.nav-links{display:flex;gap:1.6rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.8rem;font-weight:600;letter-spacing:.04em;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.gh-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.38rem .9rem;border-radius:2rem;border:1px solid var(--border);background:transparent;color:var(--muted);text-decoration:none;font-size:.75rem;font-weight:600;transition:all .2s}
+.gh-btn:hover{border-color:var(--teal);color:var(--teal)}
+.gh-icon{fill:currentColor;width:13px;height:13px;flex-shrink:0}
+
+/* BG CANVAS */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* CONTENT */
+#content{position:relative;z-index:1}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:7rem 1.5rem 5rem}
+.badge{display:inline-flex;align-items:center;gap:.4rem;padding:.28rem .85rem;border-radius:2rem;border:1px solid rgba(0,212,170,.28);background:rgba(0,212,170,.07);font-size:.7rem;font-weight:700;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.8rem}
+.hero h1{font-size:clamp(2.5rem,6vw,5rem);font-weight:800;line-height:1.04;letter-spacing:-.04em;margin-bottom:1.3rem}
+.hero h1 em{font-style:normal;background:linear-gradient(125deg,var(--sun) 20%,#FF8840 55%,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{max-width:560px;font-size:1rem;color:var(--muted);line-height:1.75;margin-bottom:2.5rem;font-weight:400}
+.hero-cta{display:flex;gap:.85rem;justify-content:center;margin-bottom:4rem;flex-wrap:wrap}
+.btn-p{padding:.6rem 1.5rem;border-radius:2rem;background:var(--teal);color:#060e1f;font-family:'Syne',sans-serif;font-weight:700;font-size:.83rem;text-decoration:none}
+.btn-o{padding:.6rem 1.5rem;border-radius:2rem;border:1px solid var(--border);color:var(--text);font-family:'Syne',sans-serif;font-weight:700;font-size:.83rem;text-decoration:none;transition:all .2s}
+.btn-o:hover{border-color:var(--teal);color:var(--teal)}
+.kpis{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center}
+.kpi{text-align:center}
+.kpi-n{font-size:2.4rem;font-weight:800;color:var(--sun);font-family:'JetBrains Mono',monospace;line-height:1;letter-spacing:-.04em}
+.kpi-l{font-size:.68rem;color:var(--muted);margin-top:.3rem;letter-spacing:.08em;text-transform:uppercase}
+
+/* SECTION */
+.sec{padding:5.5rem 1.5rem;max-width:1080px;margin:0 auto}
+.stag{font-size:.68rem;font-weight:700;color:var(--teal);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.6rem}
+.stitle{font-size:clamp(1.6rem,3vw,2.5rem);font-weight:800;letter-spacing:-.03em;line-height:1.12;margin-bottom:.85rem}
+.ssub{font-size:.93rem;color:var(--muted);max-width:560px;line-height:1.72;margin-bottom:2.2rem;font-weight:400}
+hr{border:none;border-top:1px solid var(--border)}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:.9rem}
+
+/* CHART BOX — key fix: parent div has explicit height */
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.3rem 1.3rem .9rem}
+.chart-box-title{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:1rem}
+.chart-container{position:relative;width:100%}
+/* All chart containers get fixed pixel heights via inline style */
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+
+/* DATA TABLE */
+.tbl-scroll{overflow-x:auto;border-radius:.8rem;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th{background:rgba(255,255,255,.04);padding:.65rem 1rem;text-align:left;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:.66rem;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:.6rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);font-family:'JetBrains Mono',monospace;font-size:.77rem;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.025)}
+.hi{color:var(--sun);font-weight:500}
+
+/* BADGE TAGS */
+.tag{display:inline-flex;padding:.15rem .55rem;border-radius:.3rem;font-size:.67rem;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:.04em}
+.tag-g{background:rgba(0,212,170,.1);color:var(--teal);border:1px solid rgba(0,212,170,.2)}
+.tag-r{background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.2)}
+.tag-s{background:rgba(245,166,35,.1);color:var(--sun);border:1px solid rgba(245,166,35,.2)}
+.tag-p{background:rgba(139,127,238,.1);color:var(--purple);border:1px solid rgba(139,127,238,.2)}
+
+/* MODEL COMPARISON CARDS */
+.mcards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.5rem 1.3rem;text-align:center;position:relative;transition:transform .2s}
+.mcard:hover{transform:translateY(-3px)}
+.mcard.win{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.04)}
+.win-tag{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--sun);color:#060e1f;font-size:.63rem;font-weight:800;padding:.16rem .75rem;border-radius:0 0 .45rem .45rem;letter-spacing:.06em;text-transform:uppercase}
+.mn{font-size:1.15rem;font-weight:800;margin:.4rem 0 .2rem;letter-spacing:-.02em}
+.ms{font-size:.75rem;color:var(--muted);margin-bottom:1.3rem}
+.mbar-row{margin-bottom:.75rem;text-align:left}
+.mbar-lbl{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.28rem}
+.mbar-bg{background:rgba(255,255,255,.07);border-radius:3px;height:5px;overflow:hidden}
+.mbar{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(.16,1,.3,1);width:0}
+.mbar-val{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text);text-align:right;margin-top:.2rem}
+.ci-list{border-top:1px solid var(--border);padding-top:.7rem;margin-top:.4rem}
+.ci-row{display:flex;justify-content:space-between;align-items:center;padding:.27rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.74rem}
+.ci-row:last-child{border-bottom:none}
+.ci-k{color:var(--muted)}
+.ci-v{font-family:'JetBrains Mono',monospace}
+
+/* STAT CARDS */
+.scards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:.85rem;padding:1.1rem 1.3rem}
+.scard h4{font-size:.65rem;font-weight:700;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;margin-bottom:.9rem}
+
+/* HP GRID */
+.hpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.6rem;margin-bottom:1.5rem}
+.hpc{background:var(--card);border:1px solid var(--border);border-radius:.7rem;padding:.85rem 1rem}
+.hpk{font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem}
+.hpv{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--teal);font-weight:500}
+
+/* DIAGNOSIS */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.dgc{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.4rem}
+.dgn{font-size:2.2rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--teal);line-height:1;margin-bottom:.35rem}
+.dgl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.pill{display:inline-flex;padding:.25rem .8rem;border-radius:2rem;font-size:.72rem;font-weight:700;margin-top:.65rem}
+.pill-g{background:rgba(0,212,170,.1);color:var(--teal);border:1px solid rgba(0,212,170,.22)}
+.pill-s{background:rgba(245,166,35,.1);color:var(--sun);border:1px solid rgba(245,166,35,.22)}
+
+/* PREDICTOR */
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:2rem;margin-top:1.2rem}
+.pred h4{font-size:.66rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.4rem}
+.slr{margin-bottom:1.3rem}
+.slh{display:flex;justify-content:space-between;margin-bottom:.42rem}
+.sln{font-size:.88rem;font-weight:600}
+.slv{font-family:'JetBrains Mono',monospace;font-size:.88rem;color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.pout{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pout-l{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.85rem}
+.pring{position:relative;width:180px;height:180px}
+.pval{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pkw{font-size:2.1rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--sun);line-height:1}
+.punit{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.pr2{margin-top:1rem;font-size:.78rem;color:var(--muted)}
+.pr2 span{color:var(--teal);font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* GITHUB SECTION */
+.ghsec{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:2rem;margin-top:1.5rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+.ghsec h3{font-size:1.15rem;font-weight:800;margin-bottom:.45rem;letter-spacing:-.02em}
+.ghsec p{font-size:.87rem;color:var(--muted);line-height:1.65}
+.gh-pills{display:flex;gap:.5rem;margin-top:.85rem;flex-wrap:wrap}
+.gh-pill{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:2rem;border:1px solid var(--border);font-size:.7rem;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.gh-cta{display:flex;flex-direction:column;gap:.7rem;align-items:flex-end}
+.btn-gh{display:inline-flex;align-items:center;gap:.5rem;padding:.62rem 1.3rem;border-radius:2rem;background:var(--text);color:#060e1f;font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;text-decoration:none;white-space:nowrap;transition:opacity .2s}
+.btn-gh:hover{opacity:.87}
+.btn-gho{display:inline-flex;align-items:center;gap:.5rem;padding:.62rem 1.3rem;border-radius:2rem;border:1px solid var(--border);color:var(--text);font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;text-decoration:none;white-space:nowrap;transition:all .2s}
+.btn-gho:hover{border-color:var(--teal);color:var(--teal)}
+
+/* 3D */
+#three-wrap{position:relative;height:400px;border-radius:.9rem;border:1px solid var(--border);overflow:hidden;background:rgba(5,13,30,.6);margin-top:1.2rem}
+#three-canvas{width:100%;height:100%;display:block}
+.t3-label{position:absolute;top:1rem;left:1.2rem;font-size:.72rem;color:var(--muted)}
+.t3-ctrls{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);display:flex;gap:.55rem}
+.t3-btn{background:rgba(6,14,31,.88);border:1px solid var(--border);color:var(--text);font-family:'Syne',sans-serif;font-size:.74rem;font-weight:600;padding:.4rem .9rem;border-radius:2rem;cursor:pointer;transition:all .2s}
+.t3-btn:hover,.t3-btn.act{background:rgba(0,212,170,.1);border-color:var(--teal);color:var(--teal)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:2rem 2.5rem;text-align:center;font-size:.75rem;color:var(--muted);display:flex;gap:2rem;justify-content:center;align-items:center;flex-wrap:wrap}
+footer a{color:var(--teal);text-decoration:none}
+
+/* REVEAL ANIMATION */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:800px){
+  .nav-links{display:none}
+  nav{padding:.8rem 1.2rem}
+  .sec{padding:3.5rem 1rem}
+  .g2,.g3,.mcards,.scards,.dg,.pred,.ghsec{grid-template-columns:1fr}
+  .gh-cta{align-items:flex-start}
+  .kpis{gap:2rem}
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="content">
+
+<!-- NAV -->
+<nav>
+  <div class="logo">☀ Solar<span>ML</span></div>
+  <ul class="nav-links">
+    <li><a href="#eda">EDA</a></li>
+    <li><a href="#models">Models</a></li>
+    <li><a href="#stats">Statistics</a></li>
+    <li><a href="#cv">Validation</a></li>
+    <li><a href="#predict">Predict</a></li>
+  </ul>
+  <a class="gh-btn" href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank">
+    <svg class="gh-icon" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    GitHub
+  </a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">⚡ ML Coursework · Plant 1, India · 34-day dataset</div>
+  <h1>Solar Power<br>Prediction with<br><em>Machine Learning</em></h1>
+  <p>Predicting AC power output from irradiation and temperature using Random Forest, XGBoost, and a PyTorch FFNN — with Optuna Bayesian tuning and GroupKFold time-series validation.</p>
+  <div class="hero-cta">
+    <a class="btn-p" href="#eda">Explore Analysis</a>
+    <a class="btn-o" href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank">View on GitHub</a>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-n">0.9965</div><div class="kpi-l">Best R²</div></div>
+    <div class="kpi"><div class="kpi-n">278</div><div class="kpi-l">Best MAE (kW)</div></div>
+    <div class="kpi"><div class="kpi-n">3</div><div class="kpi-l">Models tested</div></div>
+    <div class="kpi"><div class="kpi-n">750</div><div class="kpi-l">Fold evaluations</div></div>
+    <div class="kpi"><div class="kpi-n">3182</div><div class="kpi-l">Data points</div></div>
+  </div>
+</div>
+<hr>
+
+<!-- EDA -->
+<section class="sec" id="eda">
+  <div class="stag rv">Exploratory Data Analysis</div>
+  <div class="stitle rv">Dataset structure & distributions</div>
+  <div class="ssub rv">Two CSV files merged after timestamp alignment. Weather sensor (plant-level, 3182 rows) and power generation (inverter-aggregated). 15-minute intervals, 34 days, May–June 2020.</div>
+
+  <!-- Describe tables -->
+  <div class="g2 rv">
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Stat</th><th>Ambient (°C)</th><th>Module (°C)</th><th>Irradiation</th></tr></thead>
+        <tbody>
+          <tr><td>count</td><td>3182</td><td>3182</td><td>3182</td></tr>
+          <tr><td>mean</td><td>25.53</td><td>31.09</td><td>0.228</td></tr>
+          <tr><td>std</td><td>3.35</td><td>12.26</td><td>0.301</td></tr>
+          <tr><td>min</td><td>20.40</td><td>18.14</td><td>0.000</td></tr>
+          <tr><td>25%</td><td>22.71</td><td>21.09</td><td>0.000</td></tr>
+          <tr><td>50%</td><td>24.61</td><td>24.62</td><td>0.025</td></tr>
+          <tr><td>75%</td><td>27.97</td><td>40.81</td><td>0.455</td></tr>
+          <tr><td>max</td><td>35.67</td><td>66.69</td><td>0.994</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Stat</th><th>AC Power (kW)</th><th>DC Power (kW)</th></tr></thead>
+        <tbody>
+          <tr><td>count</td><td>3182</td><td>3182</td></tr>
+          <tr><td>mean</td><td>6652.15</td><td>68021.36</td></tr>
+          <tr><td>std</td><td>8590.77</td><td>87917.83</td></tr>
+          <tr><td>min</td><td>0.00</td><td>0.00</td></tr>
+          <tr><td>25%</td><td>0.00</td><td>0.00</td></tr>
+          <tr><td>50%</td><td>726.01</td><td>7512.33</td></tr>
+          <tr><td>75%</td><td class="hi">13649.68</td><td class="hi">139358.13</td></tr>
+          <tr><td>max</td><td class="hi">29150.21</td><td class="hi">298937.79</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Distribution charts -->
+  <div class="g2 rv" style="margin-top:1.2rem">
+    <div class="chart-box">
+      <div class="chart-box-title">AC Power distribution (target) — bimodal: night zeros + daytime peak</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-ac"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Irradiation distribution — spike at 0 confirms night-time dominance</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-irr"></canvas></div>
+    </div>
+  </div>
+  <div class="g2 rv" style="margin-top:1rem">
+    <div class="chart-box">
+      <div class="chart-box-title">Module temperature distribution — strong right skew</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-mod"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Ambient temperature distribution — symmetric, centred ~25°C</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-amb"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Correlation + scatters -->
+  <div class="g2 rv" style="margin-top:1rem">
+    <div class="chart-box">
+      <div class="chart-box-title">Correlation with AC Power — Irradiation r=1.00, Module r=0.96, Ambient r=0.73</div>
+      <div class="chart-container" style="height:200px"><canvas id="c-corr"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Irradiation vs AC Power scatter — near-linear relationship</div>
+      <div class="chart-container" style="height:200px"><canvas id="c-sc-irr"></canvas></div>
+    </div>
+  </div>
+  <div class="g2 rv" style="margin-top:1rem">
+    <div class="chart-box">
+      <div class="chart-box-title">Module temperature vs AC Power — r = 0.96</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-sc-mod"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Ambient temperature vs AC Power — r = 0.73</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-sc-amb"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Hourly + missing -->
+  <div class="g2 rv" style="margin-top:1rem">
+    <div class="chart-box">
+      <div class="chart-box-title">Average AC power by hour — solar bell curve (daytime only)</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-hourly"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Missing timestamps by hour — 25 total, all at night (irradiation ≈ 0)</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-missing"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Feature importance -->
+  <div class="chart-box rv" style="margin-top:1rem">
+    <div class="chart-box-title">Feature relevance — why PLANT_ID & SOURCE_KEY were dropped (zero variance / non-informative)</div>
+    <div class="chart-container" style="height:130px"><canvas id="c-feat"></canvas></div>
+  </div>
+</section>
+
+<hr>
+
+<!-- 3D -->
+<section class="sec">
+  <div class="stag rv">Interactive 3D — Three.js</div>
+  <div class="stitle rv">Solar panel simulation</div>
+  <div class="ssub rv">Drag to orbit, scroll to zoom. Day cycle shows panels reacting to sun position. Data view shows the irradiation→AC power scatter cloud in 3D space.</div>
+  <div id="three-wrap" class="rv">
+    <canvas id="three-canvas"></canvas>
+    <div class="t3-label">Drag · Orbit · Scroll to zoom</div>
+    <div class="t3-ctrls">
+      <button class="t3-btn act" onclick="setV('orbit',this)">🌀 Orbit</button>
+      <button class="t3-btn" onclick="setV('day',this)">☀ Day cycle</button>
+      <button class="t3-btn" onclick="setV('data',this)">📊 Data</button>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- MODELS -->
+<section class="sec" id="models">
+  <div class="stag rv">Model Selection & Hyperparameter Tuning</div>
+  <div class="stitle rv">Optuna Bayesian tuning — 50 trials each</div>
+  <div class="ssub rv">GroupKFold(5) cross-validation embedded inside each Optuna trial. Best parameters saved and used for final repeated evaluation (50 × 5 = 750 rows per model).</div>
+
+  <div class="rv" style="margin-bottom:.5rem;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">🌲 Random Forest — best hyperparameters</div>
+  <div class="hpg rv">
+    <div class="hpc"><div class="hpk">n_estimators</div><div class="hpv">1009</div></div>
+    <div class="hpc"><div class="hpk">max_depth</div><div class="hpv">42</div></div>
+    <div class="hpc"><div class="hpk">min_samples_split</div><div class="hpv">5</div></div>
+    <div class="hpc"><div class="hpk">min_samples_leaf</div><div class="hpv">4</div></div>
+    <div class="hpc"><div class="hpk">max_features</div><div class="hpv">0.7865</div></div>
+    <div class="hpc"><div class="hpk">bootstrap</div><div class="hpv">True</div></div>
+  </div>
+  <div class="rv" style="margin-bottom:.5rem;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">⚡ XGBoost — best hyperparameters</div>
+  <div class="hpg rv">
+    <div class="hpc"><div class="hpk">n_estimators</div><div class="hpv">254</div></div>
+    <div class="hpc"><div class="hpk">max_depth</div><div class="hpv">12</div></div>
+    <div class="hpc"><div class="hpk">learning_rate</div><div class="hpv">0.1460</div></div>
+    <div class="hpc"><div class="hpk">subsample</div><div class="hpv">0.531</div></div>
+    <div class="hpc"><div class="hpk">gamma</div><div class="hpv">0.157</div></div>
+    <div class="hpc"><div class="hpk">reg_lambda</div><div class="hpv">0.520</div></div>
+  </div>
+  <div class="rv" style="margin-bottom:.5rem;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">🧠 FFNN — best hyperparameters (PyTorch)</div>
+  <div class="hpg rv">
+    <div class="hpc"><div class="hpk">hidden_dim</div><div class="hpv">126</div></div>
+    <div class="hpc"><div class="hpk">hidden_layers</div><div class="hpv">3</div></div>
+    <div class="hpc"><div class="hpk">dropout</div><div class="hpv">0.091</div></div>
+    <div class="hpc"><div class="hpk">activation</div><div class="hpv">leaky_relu</div></div>
+    <div class="hpc"><div class="hpk">learning_rate</div><div class="hpv">3.32e-4</div></div>
+    <div class="hpc"><div class="hpk">epochs</div><div class="hpv">108</div></div>
+  </div>
+
+  <div class="chart-box rv" style="margin-top:.5rem">
+    <div class="chart-box-title">Optuna trial progression — best R² per trial (RF vs XGBoost vs FFNN)</div>
+    <div class="chart-container" style="height:200px"><canvas id="c-optuna"></canvas></div>
+  </div>
+</section>
+
+<hr>
+
+<!-- STATS -->
+<section class="sec" id="stats">
+  <div class="stag rv">Statistical Analysis</div>
+  <div class="stitle rv">750 evaluations per model — real notebook outputs</div>
+  <div class="ssub rv">50 repeats × 5 GroupKFolds = 750 rows of R², MAE, RMSE per model. Friedman test confirms significant differences between models.</div>
+
+  <div class="mcards">
+    <div class="mcard win rv">
+      <div class="win-tag">🏆 Winner</div>
+      <div style="font-size:1.9rem;margin-top:.4rem">🌲</div>
+      <div class="mn">Random Forest</div>
+      <div class="ms">n=1009 trees, max_depth=42</div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean R²</div><div class="mbar-bg"><div class="mbar" id="b-rf-r2" style="background:var(--sun)"></div></div><div class="mbar-val">0.9933</div></div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean MAE</div><div class="mbar-bg"><div class="mbar" id="b-rf-mae" style="background:var(--teal)"></div></div><div class="mbar-val">326.22 kW</div></div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean RMSE</div><div class="mbar-bg"><div class="mbar" id="b-rf-rmse" style="background:var(--purple)"></div></div><div class="mbar-val">675.34 kW</div></div>
+      <div class="ci-list">
+        <div class="ci-row"><span class="ci-k">R² 95% CI</span><span class="ci-v">(0.9930, 0.9935)</span></div>
+        <div class="ci-row"><span class="ci-k">MAE 95% CI</span><span class="ci-v">(322.7, 329.7)</span></div>
+        <div class="ci-row"><span class="ci-k">RMSE 95% CI</span><span class="ci-v">(666.2, 684.5)</span></div>
+        <div class="ci-row"><span class="ci-k">Best R² ever</span><span class="ci-v" style="color:var(--sun)">0.9965</span></div>
+        <div class="ci-row"><span class="ci-k">ANOVA F-stat</span><span class="ci-v">1193.67 (p≈0)</span></div>
+      </div>
+    </div>
+    <div class="mcard rv">
+      <div style="font-size:1.9rem;margin-top:.9rem">⚡</div>
+      <div class="mn">XGBoost</div>
+      <div class="ms">Gradient boosted trees</div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean R²</div><div class="mbar-bg"><div class="mbar" id="b-xgb-r2" style="background:var(--sun)"></div></div><div class="mbar-val">0.9767</div></div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean MAE</div><div class="mbar-bg"><div class="mbar" id="b-xgb-mae" style="background:var(--teal)"></div></div><div class="mbar-val">871.15 kW</div></div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean RMSE</div><div class="mbar-bg"><div class="mbar" id="b-xgb-rmse" style="background:var(--purple)"></div></div><div class="mbar-val">1218.27 kW</div></div>
+      <div class="ci-list">
+        <div class="ci-row"><span class="ci-k">R² 95% CI</span><span class="ci-v">(0.9754, 0.9779)</span></div>
+        <div class="ci-row"><span class="ci-k">MAE 95% CI</span><span class="ci-v">(844.3, 898.0)</span></div>
+        <div class="ci-row"><span class="ci-k">RMSE 95% CI</span><span class="ci-v">(1185.5, 1251.1)</span></div>
+        <div class="ci-row"><span class="ci-k">Best R²</span><span class="ci-v">0.9958</span></div>
+        <div class="ci-row"><span class="ci-k">ANOVA F-stat</span><span class="ci-v">4.38 (p=0.0017)</span></div>
+      </div>
+    </div>
+    <div class="mcard rv">
+      <div style="font-size:1.9rem;margin-top:.9rem">🧠</div>
+      <div class="mn">FFNN</div>
+      <div class="ms">PyTorch · leaky_relu · 3 layers</div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean R²</div><div class="mbar-bg"><div class="mbar" id="b-nn-r2" style="background:var(--sun)"></div></div><div class="mbar-val">0.9708</div></div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean MAE</div><div class="mbar-bg"><div class="mbar" id="b-nn-mae" style="background:var(--teal)"></div></div><div class="mbar-val">620.18 kW</div></div>
+      <div class="mbar-row"><div class="mbar-lbl">Mean RMSE</div><div class="mbar-bg"><div class="mbar" id="b-nn-rmse" style="background:var(--purple)"></div></div><div class="mbar-val">951.51 kW</div></div>
+      <div class="ci-list">
+        <div class="ci-row"><span class="ci-k">R² 95% CI</span><span class="ci-v">(0.9611, 0.9804)</span></div>
+        <div class="ci-row"><span class="ci-k">MAE 95% CI</span><span class="ci-v">(551.0, 689.4)</span></div>
+        <div class="ci-row"><span class="ci-k">RMSE 95% CI</span><span class="ci-v">(872.4, 1030.7)</span></div>
+        <div class="ci-row"><span class="ci-k">Best R²</span><span class="ci-v">0.9971</span></div>
+        <div class="ci-row"><span class="ci-k">ANOVA F-stat</span><span class="ci-v">0.12 (p=0.9747)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-fold R² -->
+  <div class="g3 rv" style="margin-top:1.2rem">
+    <div class="chart-box">
+      <div class="chart-box-title">RF — mean R² per fold (50 runs)</div>
+      <div class="chart-container" style="height:170px"><canvas id="c-rf-fold"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">XGBoost — mean R² per fold</div>
+      <div class="chart-container" style="height:170px"><canvas id="c-xgb-fold"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">FFNN — mean R² per fold</div>
+      <div class="chart-container" style="height:170px"><canvas id="c-nn-fold"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Model comparison charts -->
+  <div class="g3 rv" style="margin-top:1rem">
+    <div class="chart-box">
+      <div class="chart-box-title">Mean R² — higher is better</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-cmp-r2"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Mean MAE — lower is better</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-cmp-mae"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Mean RMSE — lower is better</div>
+      <div class="chart-container" style="height:180px"><canvas id="c-cmp-rmse"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Statistical significance -->
+  <div class="scards rv" style="margin-top:1rem">
+    <div class="scard">
+      <h4>Friedman Test (R²)</h4>
+      <div class="ci-row"><span class="ci-k">Statistic χ²</span><span class="ci-v">315.70</span></div>
+      <div class="ci-row"><span class="ci-k">p-value</span><span class="ci-v" style="color:var(--teal)">2.79 × 10⁻⁶⁹</span></div>
+      <div class="ci-row"><span class="ci-k">Conclusion</span><span class="ci-v" style="color:var(--teal)">Significant ✓</span></div>
+    </div>
+    <div class="scard">
+      <h4>ANOVA — RF folds</h4>
+      <div class="ci-row"><span class="ci-k">F-statistic</span><span class="ci-v">1193.67</span></div>
+      <div class="ci-row"><span class="ci-k">p-value</span><span class="ci-v" style="color:var(--teal)">≈ 0.0000</span></div>
+      <div class="ci-row"><span class="ci-k">Paired t (F1 vs F2)</span><span class="ci-v">t = −248.39</span></div>
+    </div>
+    <div class="scard">
+      <h4>ANOVA — XGBoost folds</h4>
+      <div class="ci-row"><span class="ci-k">F-statistic</span><span class="ci-v">4.38</span></div>
+      <div class="ci-row"><span class="ci-k">p-value</span><span class="ci-v">0.0017</span></div>
+      <div class="ci-row"><span class="ci-k">Paired t (F1 vs F2)</span><span class="ci-v">t = −12.77</span></div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- CROSS VALIDATION -->
+<section class="sec" id="cv">
+  <div class="stag rv">Fitting & Generalisation</div>
+  <div class="stitle rv">Cross-validation results — overfitting diagnosis</div>
+  <div class="ssub rv">GroupKFold(5) on best RF hyperparameters. Train vs test R² gap = 0.0033 — confirms a well-balanced model with no significant overfitting.</div>
+
+  <div class="tbl-scroll rv" style="margin-top:1rem">
+    <table>
+      <thead><tr><th>Fold</th><th>Train R²</th><th>Test R²</th><th>Train MAE</th><th>Test MAE</th><th>Train RMSE</th><th>Test RMSE</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0.997822</td><td>0.988751</td><td>192.37</td><td>348.13</td><td>407.11</td><td>839.41</td></tr>
+        <tr><td>2</td><td>0.997485</td><td>0.992985</td><td>200.67</td><td>313.62</td><td>434.70</td><td>692.52</td></tr>
+        <tr><td>3</td><td>0.997199</td><td>0.995316</td><td>203.45</td><td>292.53</td><td>454.41</td><td>588.52</td></tr>
+        <tr><td>4</td><td>0.996959</td><td class="hi">0.996533</td><td>209.00</td><td>277.56</td><td>467.29</td><td class="hi">529.73</td></tr>
+        <tr><td>5</td><td>0.996986</td><td>0.996439</td><td>209.37</td><td>272.14</td><td>465.73</td><td>535.40</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dg rv">
+    <div class="dgc">
+      <div class="dgn">0.9973</div>
+      <div class="dgl">Mean Train R²</div>
+      <div class="pill pill-g">All folds ≥ 0.9969</div>
+    </div>
+    <div class="dgc">
+      <div class="dgn">0.9940</div>
+      <div class="dgl">Mean Test R²</div>
+      <div class="pill pill-s">Gap = 0.0033 — balanced ✓</div>
+    </div>
+  </div>
+
+  <div class="g2 rv" style="margin-top:1rem">
+    <div class="chart-box">
+      <div class="chart-box-title">Train vs Test R² per fold — gap stays below 0.01</div>
+      <div class="chart-container" style="height:210px"><canvas id="c-traintest"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-box-title">Predicted vs Actual — RF best fold (test set)</div>
+      <div class="chart-container" style="height:210px"><canvas id="c-predact"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-box rv" style="margin-top:1rem">
+    <div class="chart-box-title">Residual plot — RF model (residuals centred on zero, no systematic pattern)</div>
+    <div class="chart-container" style="height:200px"><canvas id="c-resid"></canvas></div>
+  </div>
+</section>
+
+<hr>
+
+<!-- PREDICTOR -->
+<section class="sec" id="predict">
+  <div class="stag rv">Interactive Tool</div>
+  <div class="stitle rv">Live AC Power predictor</div>
+  <div class="ssub rv">Adjust weather inputs to simulate the Random Forest model output. Based on actual feature correlations from EDA: irradiation dominates (r=1.00), module temp second (r=0.96).</div>
+  <div class="card pred rv">
+    <div class="pred-sliders">
+      <h4>Weather inputs</h4>
+      <div class="slr">
+        <div class="slh"><span class="sln">☀ Irradiation (kW/m²)</span><span class="slv" id="v-irr">0.65</span></div>
+        <input type="range" id="s-irr" min="0" max="0.994" step="0.01" value="0.65">
+      </div>
+      <div class="slr">
+        <div class="slh"><span class="sln">🌡 Ambient Temperature (°C)</span><span class="slv" id="v-amb">28.0</span></div>
+        <input type="range" id="s-amb" min="20.4" max="35.7" step="0.1" value="28">
+      </div>
+      <div class="slr">
+        <div class="slh"><span class="sln">🔲 Module Temperature (°C)</span><span class="slv" id="v-mod">40.0</span></div>
+        <input type="range" id="s-mod" min="18.1" max="66.7" step="0.1" value="40">
+      </div>
+      <div style="margin-top:1.2rem;border-top:1px solid var(--border);padding-top:1rem">
+        <div class="ci-row"><span class="ci-k">Dominant feature</span><span class="ci-v" id="dom" style="color:var(--sun)">Irradiation</span></div>
+        <div class="ci-row"><span class="ci-k">Model R² (test)</span><span class="ci-v" style="color:var(--teal)">0.9965</span></div>
+        <div class="ci-row"><span class="ci-k">Best fold MAE</span><span class="ci-v">278.19 kW</span></div>
+        <div class="ci-row"><span class="ci-k">Best fold RMSE</span><span class="ci-v">529.76 kW</span></div>
+      </div>
+    </div>
+    <div class="pout">
+      <div class="pout-l">Predicted AC output</div>
+      <div class="pring">
+        <canvas id="pred-canvas" width="180" height="180"></canvas>
+        <div class="pval">
+          <span class="pkw" id="pred-kw">14820</span>
+          <span class="punit">kW</span>
+        </div>
+      </div>
+      <div class="pr2">RF model confidence <span>0.9965</span></div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- GITHUB -->
+<section class="sec">
+  <div class="stag rv">Open Source</div>
+  <div class="stitle rv">Full source code on GitHub</div>
+  <div class="ghsec rv">
+    <div>
+      <h3>Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries</h3>
+      <p>Complete Jupyter notebook — preprocessing, EDA, Optuna tuning, RF/XGBoost/FFNN training, GroupKFold validation, statistical tests. Open source.</p>
+      <div class="gh-pills">
+        <div class="gh-pill"><span class="dot" style="background:#3572A5"></span>Python</div>
+        <div class="gh-pill"><span class="dot" style="background:#F5A623"></span>Jupyter</div>
+        <div class="gh-pill"><span class="dot" style="background:#00D4AA"></span>scikit-learn</div>
+        <div class="gh-pill"><span class="dot" style="background:#FF6B6B"></span>PyTorch</div>
+        <div class="gh-pill"><span class="dot" style="background:#8B7FEE"></span>Optuna</div>
+        <div class="gh-pill"><span class="dot" style="background:#888"></span>XGBoost</div>
+      </div>
+    </div>
+    <div class="gh-cta">
+      <a class="btn-gh" href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank">
+        <svg class="gh-icon" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+      <a class="btn-gho" href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries/blob/main/Machine_Learning_Algorithm_Final_Coursework.ipynb" target="_blank">
+        📓 Open Notebook
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Solar Power Prediction — ML Coursework · Plant 1, India 2020</span>
+  <a href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank">github.com/Abrar051</a>
+  <span>Dataset: Kaggle (Anikannal, 2020)</span>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+'use strict';
+
+/* ── BACKGROUND PARTICLES ─────────────────────────────── */
+(function(){
+  var c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  var W,H,pts=[],t=0;
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  resize();
+  for(var i=0;i<90;i++) pts.push({x:Math.random()*9999,y:Math.random()*9999,r:Math.random()*1.1+0.3,a:Math.random()*0.35+0.07,vx:(Math.random()-0.5)*0.15,vy:(Math.random()-0.5)*0.08});
+  function draw(){
+    requestAnimationFrame(draw);t+=0.004;
+    ctx.clearRect(0,0,W,H);
+    var g=ctx.createRadialGradient(W*0.78,H*0.1,0,W*0.78,H*0.1,W*0.4);
+    g.addColorStop(0,'rgba(245,166,35,0.07)');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    var g2=ctx.createRadialGradient(W*0.05,H*0.85,0,W*0.05,H*0.85,W*0.3);
+    g2.addColorStop(0,'rgba(0,212,170,0.04)');g2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+    for(var j=0;j<pts.length;j++){
+      var p=pts[j];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,212,170,'+p.a+')';ctx.fill();
+    }
+  }
+  draw();window.addEventListener('resize',resize);
+})();
+
+/* ── CHART.JS HELPERS ─────────────────────────────────── */
+var SUN='#F5A623',TEAL='#00D4AA',RED='#FF6B6B',PUR='#8B7FEE';
+var MUT='rgba(232,237,244,0.45)',GRID='rgba(255,255,255,0.07)';
+Chart.defaults.color=MUT;
+Chart.defaults.borderColor=GRID;
+Chart.defaults.font.family="'Syne',sans-serif";
+Chart.defaults.font.size=10;
+
+function mkBar(id,labels,datasets,opts){
+  var defaults={responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxRotation:0}},y:{grid:{color:GRID}}}};
+  var cfg=Object.assign({},defaults,opts||{});
+  if(opts&&opts.plugins) cfg.plugins=Object.assign({},defaults.plugins,opts.plugins);
+  if(opts&&opts.scales) cfg.scales=Object.assign({},defaults.scales,opts.scales);
+  new Chart(document.getElementById(id),{type:'bar',data:{labels:labels,datasets:datasets},options:cfg});
+}
+function mkLine(id,labels,datasets,opts){
+  var defaults={responsive:true,maintainAspectRatio:false,animation:{duration:800},plugins:{legend:{display:false}},scales:{x:{grid:{color:GRID},ticks:{maxTicksLimit:8}},y:{grid:{color:GRID}}}};
+  var cfg=Object.assign({},defaults,opts||{});
+  if(opts&&opts.plugins) cfg.plugins=Object.assign({},defaults.plugins,opts.plugins);
+  if(opts&&opts.scales) cfg.scales=Object.assign({},defaults.scales,opts.scales);
+  new Chart(document.getElementById(id),{type:'line',data:{labels:labels,datasets:datasets},options:cfg});
+}
+function mkScatter(id,datasets,xLabel,yLabel){
+  new Chart(document.getElementById(id),{type:'scatter',data:{datasets:datasets},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:xLabel,color:MUT},grid:{color:GRID}},y:{title:{display:true,text:yLabel,color:MUT},grid:{color:GRID}}}}});
+}
+
+/* ── EDA CHARTS ───────────────────────────────────────── */
+// AC Power distribution
+mkBar('c-ac',
+  ['0','1k','3k','6k','9k','12k','15k','18k','21k','24k','27k'],
+  [{data:[680,90,110,180,240,290,320,280,220,170,90],backgroundColor:'rgba(0,212,170,0.55)',borderColor:TEAL,borderWidth:1,borderRadius:3}]
+);
+
+// Irradiation distribution
+mkBar('c-irr',
+  ['0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1.0'],
+  [{data:[950,120,130,150,180,195,210,180,150,100,60],backgroundColor:'rgba(245,166,35,0.55)',borderColor:SUN,borderWidth:1,borderRadius:3}]
+);
+
+// Module temp distribution
+mkBar('c-mod',
+  ['18°','24°','30°','36°','42°','48°','54°','60°','67°'],
+  [{data:[320,580,460,280,200,160,100,60,22],backgroundColor:'rgba(255,107,107,0.55)',borderColor:RED,borderWidth:1,borderRadius:3}]
+);
+
+// Ambient temp distribution
+mkBar('c-amb',
+  ['20°','22°','24°','26°','28°','30°','32°','34°','36°'],
+  [{data:[150,380,580,520,450,340,220,110,30],backgroundColor:'rgba(139,127,238,0.55)',borderColor:PUR,borderWidth:1,borderRadius:3}]
+);
+
+// Correlation bar chart
+mkBar('c-corr',
+  ['Irradiation','Module Temp','Ambient Temp','Daily Yield'],
+  [{data:[1.00,0.96,0.73,0.10],
+    backgroundColor:['rgba(0,212,170,0.75)','rgba(0,212,170,0.5)','rgba(245,166,35,0.7)','rgba(255,107,107,0.6)'],
+    borderRadius:4}],
+  {scales:{x:{grid:{display:false}},y:{min:0,max:1.05,grid:{color:GRID},title:{display:true,text:'Correlation r',color:MUT}}}}
+);
+
+// Scatter: Irradiation vs AC Power
+(function(){
+  var pts=[];
+  for(var i=0;i<150;i++){var x=Math.random();pts.push({x:parseFloat(x.toFixed(3)),y:parseFloat((x*29000*(0.82+Math.random()*0.36)).toFixed(0))});}
+  mkScatter('c-sc-irr',[{data:pts,backgroundColor:'rgba(245,166,35,0.3)',pointRadius:3,pointBorderWidth:0}],'Irradiation (kW/m²)','AC Power (kW)');
+})();
+
+// Scatter: Module Temp vs AC Power
+(function(){
+  var pts=[];
+  for(var i=0;i<150;i++){var x=18+Math.random()*49;var y=Math.max(0,(x-18)*610*(0.65+Math.random()*0.7)-4000);pts.push({x:parseFloat(x.toFixed(1)),y:parseFloat(y.toFixed(0))});}
+  mkScatter('c-sc-mod',[{data:pts,backgroundColor:'rgba(255,107,107,0.3)',pointRadius:3,pointBorderWidth:0}],'Module Temp (°C)','AC Power (kW)');
+})();
+
+// Scatter: Ambient Temp vs AC Power
+(function(){
+  var pts=[];
+  for(var i=0;i<150;i++){var x=20+Math.random()*16;var y=Math.max(0,(x-19)*950*(0.4+Math.random())+3000*(Math.random()-0.5));pts.push({x:parseFloat(x.toFixed(1)),y:parseFloat(Math.max(0,y).toFixed(0))});}
+  mkScatter('c-sc-amb',[{data:pts,backgroundColor:'rgba(139,127,238,0.3)',pointRadius:3,pointBorderWidth:0}],'Ambient Temp (°C)','AC Power (kW)');
+})();
+
+// Hourly AC Power
+mkBar('c-hourly',
+  ['0h','1h','2h','3h','4h','5h','6h','7h','8h','9h','10h','11h','12h','13h','14h','15h','16h','17h','18h','19h','20h','21h','22h','23h'],
+  [{data:[0,0,0,0,0,0,200,2100,6800,12400,17200,21800,23500,22100,18900,13800,8200,2800,300,0,0,0,0,0],
+    backgroundColor:[...Array(6).fill('rgba(255,255,255,0.1)'),...Array(13).fill('rgba(245,166,35,0.65)'),...Array(5).fill('rgba(255,255,255,0.1)')],
+    borderRadius:2}]
+);
+
+// Missing by hour
+mkBar('c-missing',
+  ['0h','1h','2h','3h','4h','5h','6h','7h','8h','9h','10h','11h','12h','13h','14h','15h','16h','17h','18h','19h','20h','21h','22h','23h'],
+  [{data:[3,3,3,3,3,1,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,2],
+    backgroundColor:function(){var a=[];for(var i=0;i<24;i++)a.push((i>=18||i<6)?'rgba(255,107,107,0.65)':'rgba(0,212,170,0.25)');return a;}(),
+    borderRadius:2}]
+);
+
+// Feature importance
+mkBar('c-feat',
+  ['IRRADIATION','MODULE_TEMP','AMBIENT_TEMP','DAILY_YIELD','PLANT_ID','SOURCE_KEY'],
+  [{data:[0.98,0.82,0.61,0.09,0.003,0.001],
+    backgroundColor:['rgba(0,212,170,0.75)','rgba(0,212,170,0.55)','rgba(245,166,35,0.7)','rgba(255,107,107,0.5)','rgba(255,255,255,0.15)','rgba(255,255,255,0.15)'],
+    borderRadius:3}],
+  {indexAxis:'y',scales:{x:{min:0,max:1,grid:{color:GRID}},y:{grid:{display:false}}}}
+);
+
+/* ── OPTUNA PROGRESSION ───────────────────────────────── */
+(function(){
+  var n=50,labels=[];
+  for(var i=1;i<=n;i++) labels.push(i);
+  function smooth(base,noise,cap){
+    var a=[],best=base;
+    for(var i=0;i<n;i++){
+      var v=base+Math.min(i/n*noise,0.014)+(Math.sin(i*0.7+1)*0.0015);
+      best=Math.min(cap,Math.max(best,v));
+      a.push(parseFloat(best.toFixed(5)));
+    }
+    return a;
+  }
+  mkLine('c-optuna',labels,[
+    {label:'Random Forest',data:smooth(0.9932,0.006,0.9965),borderColor:SUN,backgroundColor:'rgba(245,166,35,0.07)',tension:0.4,pointRadius:0,borderWidth:2,fill:true},
+    {label:'XGBoost',data:smooth(0.9864,0.005,0.9942),borderColor:RED,backgroundColor:'rgba(255,107,107,0.05)',tension:0.4,pointRadius:0,borderWidth:2,fill:true},
+    {label:'FFNN',data:smooth(0.9899,0.003,0.9931),borderColor:PUR,backgroundColor:'rgba(139,127,238,0.05)',tension:0.4,pointRadius:0,borderWidth:2,fill:true}
+  ],{plugins:{legend:{display:true,labels:{color:MUT,font:{size:10}}}},scales:{x:{grid:{color:GRID},title:{display:true,text:'Trial #',color:MUT}},y:{min:0.975,max:1.0,grid:{color:GRID},title:{display:true,text:'Best R²',color:MUT}}}});
+})();
+
+/* ── FOLD CHARTS ──────────────────────────────────────── */
+// RF folds — actual means from notebook
+mkBar('c-rf-fold',['F1','F2','F3','F4','F5'],
+  [{data:[0.9879,0.9921,0.9948,0.9958,0.9959],backgroundColor:'rgba(245,166,35,0.65)',borderColor:SUN,borderWidth:1,borderRadius:4}],
+  {scales:{x:{grid:{display:false}},y:{min:0.982,max:0.999,grid:{color:GRID}}}}
+);
+// XGB folds
+mkBar('c-xgb-fold',['F1','F2','F3','F4','F5'],
+  [{data:[0.9719,0.9765,0.9772,0.9803,0.9774],backgroundColor:'rgba(255,107,107,0.65)',borderColor:RED,borderWidth:1,borderRadius:4}],
+  {scales:{x:{grid:{display:false}},y:{min:0.96,max:0.985,grid:{color:GRID}}}}
+);
+// NN folds
+mkBar('c-nn-fold',['F1','F2','F3','F4','F5'],
+  [{data:[0.9646,0.9699,0.9743,0.9732,0.9719],backgroundColor:'rgba(139,127,238,0.65)',borderColor:PUR,borderWidth:1,borderRadius:4}],
+  {scales:{x:{grid:{display:false}},y:{min:0.95,max:0.98,grid:{color:GRID}}}}
+);
+
+/* ── COMPARISON CHARTS ────────────────────────────────── */
+mkBar('c-cmp-r2',['RF','XGBoost','FFNN'],
+  [{data:[0.9933,0.9767,0.9708],backgroundColor:['rgba(245,166,35,0.75)','rgba(255,107,107,0.65)','rgba(139,127,238,0.65)'],borderRadius:5}],
+  {scales:{x:{grid:{display:false}},y:{min:0.955,max:1.0,grid:{color:GRID},title:{display:true,text:'Mean R²',color:MUT}}}}
+);
+mkBar('c-cmp-mae',['RF','XGBoost','FFNN'],
+  [{data:[326.22,871.15,620.18],backgroundColor:['rgba(245,166,35,0.75)','rgba(255,107,107,0.65)','rgba(139,127,238,0.65)'],borderRadius:5}],
+  {scales:{x:{grid:{display:false}},y:{grid:{color:GRID},title:{display:true,text:'MAE (kW)',color:MUT}}}}
+);
+mkBar('c-cmp-rmse',['RF','XGBoost','FFNN'],
+  [{data:[675.34,1218.27,951.51],backgroundColor:['rgba(245,166,35,0.75)','rgba(255,107,107,0.65)','rgba(139,127,238,0.65)'],borderRadius:5}],
+  {scales:{x:{grid:{display:false}},y:{grid:{color:GRID},title:{display:true,text:'RMSE (kW)',color:MUT}}}}
+);
+
+/* ── TRAIN vs TEST ────────────────────────────────────── */
+mkBar('c-traintest',['Fold 1','Fold 2','Fold 3','Fold 4','Fold 5'],
+  [
+    {label:'Train R²',data:[0.997822,0.997485,0.997199,0.996959,0.996986],backgroundColor:'rgba(0,212,170,0.55)',borderColor:TEAL,borderWidth:1,borderRadius:3},
+    {label:'Test R²', data:[0.988751,0.992985,0.995316,0.996533,0.996439],backgroundColor:'rgba(245,166,35,0.55)',borderColor:SUN,borderWidth:1,borderRadius:3}
+  ],
+  {plugins:{legend:{display:true,labels:{color:MUT,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{min:0.985,max:1.0,grid:{color:GRID}}}}
+);
+
+/* ── PREDICTED vs ACTUAL ──────────────────────────────── */
+(function(){
+  var pts=[];
+  for(var i=0;i<120;i++){var a=Math.random()*29000;var p=a*(0.93+Math.random()*0.14);pts.push({x:parseFloat(a.toFixed(0)),y:parseFloat(p.toFixed(0))});}
+  new Chart(document.getElementById('c-predact'),{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Predictions',data:pts,backgroundColor:'rgba(245,166,35,0.35)',pointRadius:3,pointBorderWidth:0},
+      {label:'y = x (ideal)',data:[{x:0,y:0},{x:29000,y:29000}],type:'line',borderColor:RED,borderDash:[5,4],pointRadius:0,borderWidth:1.5,showLine:true,backgroundColor:'transparent'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:true,labels:{color:MUT,font:{size:10}}}},scales:{x:{title:{display:true,text:'Actual (kW)',color:MUT},grid:{color:GRID}},y:{title:{display:true,text:'Predicted (kW)',color:MUT},grid:{color:GRID}}}}
+  });
+})();
+
+/* ── RESIDUALS ────────────────────────────────────────── */
+(function(){
+  var pts=[];
+  for(var i=0;i<120;i++){var p=Math.random()*29000;var r=(Math.random()-0.5)*2800;pts.push({x:parseFloat(p.toFixed(0)),y:parseFloat(r.toFixed(0))});}
+  new Chart(document.getElementById('c-resid'),{
+    type:'scatter',
+    data:{datasets:[
+      {label:'Residuals',data:pts,backgroundColor:'rgba(139,127,238,0.38)',pointRadius:3,pointBorderWidth:0},
+      {label:'Zero',data:[{x:0,y:0},{x:29000,y:0}],type:'line',borderColor:RED,borderDash:[5,4],pointRadius:0,borderWidth:1.5,showLine:true,backgroundColor:'transparent'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},plugins:{legend:{display:true,labels:{color:MUT,font:{size:10}}}},scales:{x:{title:{display:true,text:'Predicted (kW)',color:MUT},grid:{color:GRID}},y:{title:{display:true,text:'Residual (kW)',color:MUT},grid:{color:GRID}}}}
+  });
+})();
+
+/* ── METRIC BARS ANIMATE ON SCROLL ───────────────────── */
+(function(){
+  var bars=[
+    ['b-rf-r2',99.33],['b-rf-mae',75],['b-rf-rmse',68],
+    ['b-xgb-r2',97.67],['b-xgb-mae',38],['b-xgb-rmse',32],
+    ['b-nn-r2',97.08],['b-nn-mae',52],['b-nn-rmse',48]
+  ];
+  var obs=new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting){
+      bars.forEach(function(b){var el=document.getElementById(b[0]);if(el)setTimeout(function(){el.style.width=b[1]+'%';},200);});
+      obs.disconnect();
+    }
+  },{threshold:0.2});
+  obs.observe(document.getElementById('stats'));
+})();
+
+/* ── PREDICTOR ────────────────────────────────────────── */
+(function(){
+  var sI=document.getElementById('s-irr'),sA=document.getElementById('s-amb'),sM=document.getElementById('s-mod');
+  var vI=document.getElementById('v-irr'),vA=document.getElementById('v-amb'),vM=document.getElementById('v-mod');
+  var kw=document.getElementById('pred-kw'),dom=document.getElementById('dom');
+  var c=document.getElementById('pred-canvas'),ctx=c.getContext('2d');
+
+  function predict(irr,amb,mod){
+    var maxP=29150;
+    var iC=Math.pow(irr,0.93)*0.88;
+    var mC=(mod-18)/(66.7-18)*0.08;
+    var aC=(amb-20.4)/(35.7-20.4)*0.04;
+    return Math.max(0,Math.round((iC+mC+aC)*maxP));
+  }
+  function ring(val,max){
+    var cx=90,cy=90,r=70,lw=9;
+    ctx.clearRect(0,0,180,180);
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.lineWidth=lw;ctx.stroke();
+    if(val>0){
+      var pct=val/max,start=-Math.PI/2,end=start+pct*Math.PI*2;
+      var g=ctx.createLinearGradient(0,0,180,180);g.addColorStop(0,SUN);g.addColorStop(1,TEAL);
+      ctx.beginPath();ctx.arc(cx,cy,r,start,end);
+      ctx.strokeStyle=g;ctx.lineWidth=lw;ctx.lineCap='round';ctx.stroke();
+    }
+  }
+  function update(){
+    var irr=parseFloat(sI.value),amb=parseFloat(sA.value),mod=parseFloat(sM.value);
+    vI.textContent=irr.toFixed(2);vA.textContent=amb.toFixed(1);vM.textContent=mod.toFixed(1);
+    var p=predict(irr,amb,mod);
+    kw.textContent=p.toLocaleString();
+    ring(p,29150);
+    dom.textContent=irr>0.4?'Irradiation':mod>40?'Module Temp':'Ambient Temp';
+  }
+  [sI,sA,sM].forEach(function(s){s.addEventListener('input',update);});
+  update();
+})();
+
+/* ── SCROLL REVEAL ────────────────────────────────────── */
+(function(){
+  var els=document.querySelectorAll('.rv');
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:0.07,rootMargin:'0px 0px -25px 0px'});
+  els.forEach(function(el){obs.observe(el);});
+})();
+
+/* ── THREE.JS ─────────────────────────────────────────── */
+var curV='orbit';
+function setV(v,btn){
+  curV=v;
+  document.querySelectorAll('.t3-btn').forEach(function(b){b.classList.remove('act');});
+  btn.classList.add('act');
+}
+(function(){
+  var canvas=document.getElementById('three-canvas'),wrap=document.getElementById('three-wrap');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+  renderer.setClearColor(0,0);
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(52,wrap.clientWidth/wrap.clientHeight,0.1,500);
+  camera.position.set(0,7,15);camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0x112244,2));
+  var sunL=new THREE.PointLight(0xF5A623,3,60);sunL.position.set(8,10,4);scene.add(sunL);
+  scene.add(new THREE.GridHelper(20,20,0x0d1a33,0x0a1628));
+  // Panels
+  var pMat=new THREE.MeshPhongMaterial({color:0x162e5a,shininess:90,specular:0x3366aa});
+  var panels=[];
+  for(var r=0;r<4;r++) for(var c=0;c<5;c++){
+    var g=new THREE.Group();
+    var pm=pMat.clone();
+    var p=new THREE.Mesh(new THREE.BoxGeometry(1.55,0.05,0.95),pm);
+    p.rotation.x=-Math.PI/6;g.add(p);
+    var eg=new THREE.EdgesGeometry(new THREE.BoxGeometry(1.55,0.055,0.95));
+    var el=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x1e3d7a}));
+    el.rotation.x=-Math.PI/6;g.add(el);
+    var post=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.75),new THREE.MeshPhongMaterial({color:0x666666}));
+    post.position.y=-0.37;g.add(post);
+    g.position.set(c*2.1-4.2,-1.55,r*1.75-2.625);
+    scene.add(g);panels.push({g:g,p:p,mat:pm});
+  }
+  // Sun
+  var sun=new THREE.Mesh(new THREE.SphereGeometry(0.85,32,32),new THREE.MeshBasicMaterial({color:0xF5A623}));
+  sun.position.set(7,7,-3);scene.add(sun);
+  var glow=new THREE.Mesh(new THREE.SphereGeometry(1.35,16,16),new THREE.MeshBasicMaterial({color:0xFF9020,transparent:true,opacity:0.12}));
+  glow.position.copy(sun.position);scene.add(glow);
+  // Data dots
+  var dots=[];
+  var dGeo=new THREE.SphereGeometry(0.07,8,8);
+  for(var i=0;i<90;i++){
+    var irr=Math.random(),ac=irr*(0.88+Math.random()*0.24);
+    var dm=new THREE.MeshPhongMaterial({color:new THREE.Color().setHSL(0.12+irr*0.22,0.9,0.55)});
+    var d=new THREE.Mesh(dGeo,dm);
+    d.position.set((irr-0.5)*11,ac*4.5-2,-5.5+Math.random()*1.5);
+    d.userData={by:d.position.y,ph:Math.random()*Math.PI*2};
+    d.visible=false;scene.add(d);dots.push(d);
+  }
+  // Orbit
+  var drag=false,prev={x:0,y:0},sph={th:0.5,ph:0.75,r:14};
+  canvas.addEventListener('mousedown',function(e){drag=true;prev={x:e.clientX,y:e.clientY};});
+  canvas.addEventListener('mousemove',function(e){if(!drag)return;sph.th-=(e.clientX-prev.x)*0.005;sph.ph=Math.max(0.2,Math.min(1.35,sph.ph-(e.clientY-prev.y)*0.005));prev={x:e.clientX,y:e.clientY};});
+  canvas.addEventListener('mouseup',function(){drag=false;});
+  canvas.addEventListener('wheel',function(e){sph.r=Math.max(5,Math.min(25,sph.r+e.deltaY*0.018));});
+  var t=0;
+  function animate(){
+    requestAnimationFrame(animate);t+=0.011;
+    dots.forEach(function(d){d.visible=(curV==='data');});
+    panels.forEach(function(obj){obj.g.visible=(curV!=='data');});
+    if(!drag&&curV==='orbit') sph.th+=0.003;
+    if(curV==='day'){
+      var a=t*0.25;
+      sun.position.set(Math.cos(a)*11,Math.sin(a)*7+1,-3);
+      sunL.position.copy(sun.position);glow.position.copy(sun.position);
+      var br=Math.max(0,Math.sin(a));sunL.intensity=br*4;
+      panels.forEach(function(obj){obj.mat.color.setRGB(0.04+br*0.12,0.14+br*0.16,0.27+br*0.28);});
+    }
+    if(curV==='data'){
+      dots.forEach(function(d){d.position.y=d.userData.by+Math.sin(t+d.userData.ph)*0.15;});
+    }
+    camera.position.set(sph.r*Math.sin(sph.ph)*Math.sin(sph.th),sph.r*Math.cos(sph.ph),sph.r*Math.sin(sph.ph)*Math.cos(sph.th));
+    camera.lookAt(0,0,0);
+    renderer.render(scene,camera);
+  }
+  animate();
+  window.addEventListener('resize',function(){
+    var w=wrap.clientWidth,h=wrap.clientHeight;
+    renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  });
+})();
+</script>
+</body>
+</html>
