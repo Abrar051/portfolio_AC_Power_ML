@@ -141,7 +141,8 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 .pr2 span{color:var(--teal);font-weight:700;font-family:'JetBrains Mono',monospace}
 
 /* GITHUB SECTION */
-.ghsec{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:2rem;margin-top:1.5rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+.ghsec{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:2rem;margin-top:1.5rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem;align-items:center;overflow:hidden}
+.ghsec>div{min-width:0;overflow:hidden}
 .ghsec h3{font-size:1.15rem;font-weight:800;margin-bottom:.45rem;letter-spacing:-.02em}
 .ghsec p{font-size:.87rem;color:var(--muted);line-height:1.65}
 .gh-pills{display:flex;gap:.5rem;margin-top:.85rem;flex-wrap:wrap}
@@ -169,13 +170,112 @@ footer a{color:var(--teal);text-decoration:none}
 .rv{opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease}
 .rv.in{opacity:1;transform:none}
 
-@media(max-width:800px){
+
+/* ── HAMBURGER ────────────────────────────────────────── */
+.hamburger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:36px;height:36px;border:1px solid var(--border);border-radius:.45rem;background:transparent;cursor:pointer;padding:0;flex-shrink:0}
+.hamburger span{display:block;width:16px;height:1.5px;background:var(--text);border-radius:2px;transition:transform .25s,opacity .25s}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+@media(max-width:640px){.hamburger{display:flex}.gh-btn .gh-icon + text,.gh-btn span{display:none}}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:99;background:rgba(6,14,31,0.55);backdrop-filter:blur(6px)}
+.mobile-menu.open{display:flex;align-items:flex-start;justify-content:flex-end}
+.mobile-nav{background:rgba(13,24,48,0.98);border-left:1px solid var(--border);width:72vw;max-width:280px;height:100%;display:flex;flex-direction:column;padding:5.5rem 1.5rem 2rem;gap:.2rem}
+.mobile-nav a{color:var(--text);text-decoration:none;font-size:1.05rem;font-weight:700;padding:.7rem .5rem;border-bottom:1px solid var(--border);letter-spacing:-.01em;transition:color .2s}
+.mobile-nav a:last-child{border-bottom:none;color:var(--teal);margin-top:.5rem}
+.mobile-nav a:hover{color:var(--teal)}
+
+/* ── TABLET ───────────────────────────────────────────── */
+@media(max-width:900px){
+  .g3,.mcards{grid-template-columns:1fr 1fr}
+  .scards{grid-template-columns:1fr 1fr}
+  .hpg{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ── MOBILE ───────────────────────────────────────────── */
+@media(max-width:640px){
+  /* NAV — hide links, show hamburger menu */
+  nav{padding:.75rem 1rem}
   .nav-links{display:none}
-  nav{padding:.8rem 1.2rem}
-  .sec{padding:3.5rem 1rem}
+  .gh-btn{font-size:.7rem;padding:.32rem .7rem}
+
+  /* HERO */
+  .hero{padding:5.5rem 1rem 3.5rem}
+  .hero h1{font-size:2.1rem;letter-spacing:-.03em}
+  .hero p{font-size:.9rem}
+  .hero-cta{gap:.65rem}
+  .btn-p,.btn-o{font-size:.78rem;padding:.55rem 1.1rem}
+  .kpis{gap:1.4rem}
+  .kpi-n{font-size:1.8rem}
+  .kpi-l{font-size:.6rem}
+  .badge{font-size:.6rem;padding:.22rem .7rem}
+
+  /* SECTIONS */
+  .sec{padding:3rem .9rem}
+  .stitle{font-size:1.5rem}
+  .ssub{font-size:.85rem}
+
+  /* ALL GRIDS → single column */
   .g2,.g3,.mcards,.scards,.dg,.pred,.ghsec{grid-template-columns:1fr}
-  .gh-cta{align-items:flex-start}
-  .kpis{gap:2rem}
+
+  /* CHART HEIGHTS — reduce on small screens */
+  .chart-container[style*="height:200px"]{height:160px!important}
+  .chart-container[style*="height:210px"]{height:160px!important}
+  .chart-container[style*="height:180px"]{height:150px!important}
+  .chart-container[style*="height:170px"]{height:140px!important}
+  .chart-container[style*="height:130px"]{height:110px!important}
+
+  /* TABLES — horizontal scroll */
+  .tbl-scroll{-webkit-overflow-scrolling:touch}
+  table{min-width:500px}
+  th,td{padding:.5rem .75rem;font-size:.72rem}
+
+  /* HP GRID */
+  .hpg{grid-template-columns:1fr 1fr}
+  .hpc{padding:.7rem .85rem}
+  .hpv{font-size:.8rem}
+
+  /* MODEL CARDS */
+  .mcard{padding:1.2rem 1rem}
+  .mn{font-size:1rem}
+
+  /* PREDICTOR */
+  .pred{padding:1.25rem;gap:1.25rem}
+  .pring{width:150px;height:150px}
+  .pkw{font-size:1.8rem}
+
+  /* DIAGNOSIS */
+  .dgn{font-size:1.8rem}
+
+  /* STAT CARDS */
+  .scard{padding:.9rem 1rem}
+
+  /* 3D SCENE — shorter on mobile */
+  #three-wrap{height:280px}
+
+  /* GITHUB SECTION */
+  .ghsec{padding:1.25rem;gap:1.25rem}
+  .ghsec h3{font-size:1rem}
+  .gh-cta{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .btn-gh,.btn-gho{font-size:.75rem;padding:.52rem 1rem}
+
+  /* FOOTER */
+  footer{flex-direction:column;gap:.75rem;padding:1.5rem 1rem;font-size:.72rem}
+
+  /* STAT ROWS */
+  .ci-row{font-size:.7rem}
+  .ci-v{font-size:.7rem}
+}
+
+/* ── VERY SMALL ───────────────────────────────────────── */
+@media(max-width:380px){
+  .hero h1{font-size:1.75rem}
+  .kpis{gap:1rem}
+  .kpi-n{font-size:1.5rem}
+  .hpg{grid-template-columns:1fr}
+  .pred{padding:1rem}
+  .pring{width:130px;height:130px}
+  .pkw{font-size:1.5rem}
 }
 </style>
 </head>
@@ -185,7 +285,7 @@ footer a{color:var(--teal);text-decoration:none}
 
 <!-- NAV -->
 <nav>
-  <div class="logo">☀ Solar<span>ML</span></div>
+  <div class="logo">&#9728; Solar<span>ML</span></div>
   <ul class="nav-links">
     <li><a href="#eda">EDA</a></li>
     <li><a href="#models">Models</a></li>
@@ -193,11 +293,26 @@ footer a{color:var(--teal);text-decoration:none}
     <li><a href="#cv">Validation</a></li>
     <li><a href="#predict">Predict</a></li>
   </ul>
-  <a class="gh-btn" href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank">
-    <svg class="gh-icon" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-    GitHub
-  </a>
+  <div style="display:flex;align-items:center;gap:.6rem">
+    <a class="gh-btn" href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank">
+      <svg class="gh-icon" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </nav>
+<div id="mobile-menu" class="mobile-menu" onclick="closeMenu()">
+  <nav class="mobile-nav" onclick="event.stopPropagation()">
+    <a href="#eda" onclick="closeMenu()">EDA</a>
+    <a href="#models" onclick="closeMenu()">Models</a>
+    <a href="#stats" onclick="closeMenu()">Statistics</a>
+    <a href="#cv" onclick="closeMenu()">Validation</a>
+    <a href="#predict" onclick="closeMenu()">Predict</a>
+    <a href="https://github.com/Abrar051/Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries" target="_blank" onclick="closeMenu()">GitHub &#x2197;</a>
+  </nav>
+</div>
 
 <!-- HERO -->
 <div class="hero">
@@ -594,7 +709,7 @@ footer a{color:var(--teal);text-decoration:none}
   <div class="stitle rv">Full source code on GitHub</div>
   <div class="ghsec rv">
     <div>
-      <h3>Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries</h3>
+      <h3 style="word-break:break-all;overflow-wrap:anywhere;font-size:clamp(.85rem,2.5vw,1.15rem)">Machine_Learning_Algorithm_Solar_Power_Prediction_TimeSeries</h3>
       <p>Complete Jupyter notebook — preprocessing, EDA, Optuna tuning, RF/XGBoost/FFNN training, GroupKFold validation, statistical tests. Open source.</p>
       <div class="gh-pills">
         <div class="gh-pill"><span class="dot" style="background:#3572A5"></span>Python</div>
@@ -994,6 +1109,35 @@ function setV(v,btn){
     var w=wrap.clientWidth,h=wrap.clientHeight;
     renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
   });
+})();
+
+/* ── HAMBURGER MENU ───────────────────────────────────── */
+function toggleMenu(){
+  var m=document.getElementById('mobile-menu');
+  var h=document.getElementById('hamburger');
+  var open=m.classList.contains('open');
+  if(open){m.classList.remove('open');h.classList.remove('open');document.body.style.overflow='';}
+  else{m.classList.add('open');h.classList.add('open');document.body.style.overflow='hidden';}
+}
+function closeMenu(){
+  var m=document.getElementById('mobile-menu');
+  var h=document.getElementById('hamburger');
+  m.classList.remove('open');h.classList.remove('open');document.body.style.overflow='';
+}
+
+/* ── RESIZE PREDICTOR RING ON MOBILE ─────────────────── */
+(function(){
+  function resizeRing(){
+    var wrap=document.querySelector('.pring');
+    if(!wrap) return;
+    var c=document.getElementById('pred-canvas');
+    if(!c) return;
+    var w=Math.min(180, wrap.offsetWidth||180);
+    c.width=w; c.height=w;
+    c.style.width=w+'px'; c.style.height=w+'px';
+  }
+  window.addEventListener('resize', resizeRing);
+  resizeRing();
 })();
 </script>
 </body>
